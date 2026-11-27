@@ -2,6 +2,7 @@
   "id": "v40-negative-duration",
   "draft_section": "3.1.2",
   "category": "invalid_input",
+  "stage": "report",
   "description": "The metadata gives a negative duration for the sampling period.",
   "input": {
     "requirement": {

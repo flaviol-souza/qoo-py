@@ -18,29 +18,29 @@ METHOD_CLASSES: tuple[str, ...] = get_args(MethodClass)
 
 @dataclass(frozen=True)
 class MeasurementMetadata:
-    """Metadata that must accompany a measurement (Section 3.1.2).
+    """Metadata reported with a measurement (Section 3.1.2).
 
     The fields follow the four groups of the draft: method (class, protocol
     layer, optional name), configuration (traffic class, sampling method,
     optional probe size), path (endpoints, network segments, optional
     measurement points) and duration (first-sample timestamp, length).
 
-    The path direction and the number of samples are attributes of
-    ``Measurement``, not of this class, because the draft prescribes no
-    serialization. Only presence and basic type are checked (D-09). ``extra``
-    keeps any additional keys and is left out of the hash because a ``dict``
-    is not hashable.
+    The metadata gives context to a result and is not used by the
+    calculation, so every field may be absent. ``validate_report`` checks
+    that a report is complete (D-09). The path direction and the number of
+    samples are attributes of ``Measurement``. ``extra`` keeps any additional
+    keys and is left out of the hash because a ``dict`` is not hashable.
     """
 
-    method_class: MethodClass  # RFC 7799; the draft writes it capitalized
-    protocol_layer: str
-    traffic_class: str
-    sampling_method: str
-    source: str
-    destination: str
-    network_segments: tuple[str, ...]
-    first_sample_timestamp: str
-    duration_ms: float
+    method_class: str | None = None  # RFC 7799; the draft writes it capitalized
+    protocol_layer: str | None = None
+    traffic_class: str | None = None
+    sampling_method: str | None = None
+    source: str | None = None
+    destination: str | None = None
+    network_segments: tuple[str, ...] | None = None
+    first_sample_timestamp: str | None = None
+    duration_ms: float | None = None
     method_name: str | None = None
     probe_packet_size_bytes: int | None = None
     measurement_points: tuple[str, ...] | None = None
@@ -78,8 +78,6 @@ class Measurement:
     throughput_mbps: float
     sample_count: int | None = None
     direction: Direction | None = None
-    # Required by 3.1.2. ``None`` is accepted here so that a missing value is
-    # reported by validation with the section, not by a TypeError (D-09).
     metadata: MeasurementMetadata | None = None
 
     @classmethod
@@ -90,8 +88,8 @@ class Measurement:
         *,
         loss_ratio: float,
         throughput_mbps: float,
-        direction: Direction | None,
-        metadata: MeasurementMetadata | None,
+        direction: Direction | None = None,
+        metadata: MeasurementMetadata | None = None,
         method: PercentileMethod = "linear",
     ) -> Measurement:
         """Build a measurement by estimating ``percentiles`` from raw samples."""
@@ -119,6 +117,6 @@ class Score:
     loss: float
     throughput: float
     per_percentile: tuple[tuple[float, float], ...]
-    direction: Direction
-    sample_count: int
-    metadata: MeasurementMetadata
+    direction: Direction | None
+    sample_count: int | None
+    metadata: MeasurementMetadata | None

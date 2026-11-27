@@ -36,6 +36,15 @@ def test_score_to_dict_returns_metadata_and_extra_keys() -> None:
     assert out["sample_count"] == 10000
 
 
+def test_score_without_context_has_none_fields() -> None:
+    case = _case()
+    del case["measurement"]["metadata"], case["measurement"]["direction"]
+    del case["requirement"]["direction"]
+    out = score_to_dict(compute_qoo(*parse_case(case)))
+    assert (out["metadata"], out["direction"]) == (None, None)
+    assert out["qoo"] == pytest.approx(50)
+
+
 Edit = Callable[[dict[str, Any]], Any]
 
 
@@ -101,6 +110,11 @@ MALFORMED = [
         "text-field-not-string",
         _set("measurement.metadata.method.class", 5),
         "method.class must be a string",
+    ),
+    (
+        "metadata-group-empty-list",
+        _set("measurement.metadata.path", []),
+        "metadata.path must be an object",
     ),
     (
         "segments-not-list",

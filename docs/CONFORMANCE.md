@@ -18,22 +18,26 @@ that another tool measured.
 
 ## Section 3.1.2: metadata that accompanies a measurement
 
+The metadata is context for a result and does not enter the calculation.
+`validate_report` checks that a report carries it (D-09). The vectors below
+have `stage: report`.
+
 | Draft item | Rule | Code | Test or vector |
 |---|---|---|---|
 | Standard name or reference | If applicable. Optional. | `MeasurementMetadata.method_name` | `conformance/test_metadata::test_if_applicable_items_may_be_absent`, v36 |
 | Measurement class | Required. Active, Passive or Hybrid, compared without regard to case. | `validate_metadata` | v31, v41, `conformance/test_metadata` |
-| Protocol layer | Required | `parse_metadata`, `validate_metadata` | `conformance/test_metadata` |
+| Protocol layer | Required | `validate_metadata` | `conformance/test_metadata` |
 | Probe packet size | If applicable. Optional. | `MeasurementMetadata.probe_packet_size_bytes` | `conformance/test_metadata::test_if_applicable_items_may_be_absent`, v36 |
-| Traffic class | Required | `parse_metadata`, `validate_metadata` | v30, `conformance/test_metadata` |
-| Sampling method | Required | `parse_metadata`, `validate_metadata` | `conformance/test_metadata` |
-| Endpoints (source, destination) | Required | `parse_metadata`, `validate_metadata` | `conformance/test_metadata` |
-| Network segments traversed | Required | `parse_metadata`, `validate_metadata` | `conformance/test_metadata` |
+| Traffic class | Required | `validate_metadata` | v30, `conformance/test_metadata` |
+| Sampling method | Required | `validate_metadata` | `conformance/test_metadata` |
+| Endpoints (source, destination) | Required | `validate_metadata` | `conformance/test_metadata` |
+| Network segments traversed | Required | `validate_metadata` | `conformance/test_metadata` |
 | Measurement points | If applicable. Optional. | `MeasurementMetadata.measurement_points` | v36 |
-| Direction | Required | `validate_measurement` | v34 |
-| Timestamp of first sample | Required | `parse_metadata`, `validate_metadata` | `conformance/test_metadata` |
-| Duration of the sampling period | Required, non-negative | `parse_metadata`, `validate_metadata` | v40, `conformance/test_metadata` |
-| Number of samples | Required | `validate_measurement` | v32 |
-| Metadata absent | Rejected | `validate_measurement` | v29 |
+| Direction | Required | `validate_report` | v34 |
+| Timestamp of first sample | Required | `validate_metadata` | `conformance/test_metadata` |
+| Duration of the sampling period | Required, non-negative | `validate_metadata` | v40, `conformance/test_metadata` |
+| Number of samples | Required | `validate_report` | v32 |
+| Metadata absent | Rejected | `validate_report` | v29 |
 
 The content of the fields is not interpreted (D-09). The draft gives no format.
 
@@ -48,7 +52,7 @@ Not implemented: the precision assessment that implementers "should" consider
 | ROP and CPUP use the same percentiles | `validate_requirement` | v08 |
 | Requirement percentiles are present in the measurement | `validate_pair` | v09 |
 | Latency, loss and throughput values are non-negative | `_check_points`, `_check_loss`, `_check_throughput` | v25, v26, v27 |
-| The requirement states one-way or two-way, and the direction if one-way | `validate_requirement` | v33 |
+| The requirement states one-way or two-way, and the direction if one-way | `validate_report` | v33 |
 
 Not implemented: the optional split of a two-way requirement into its two
 one-way parts. Section 3.2.2 (how to create requirements) is guidance, not a
@@ -58,7 +62,7 @@ rule, and is out of scope.
 
 | Draft rule | Code | Test or vector |
 |---|---|---|
-| Requirement and measurement use the same direction | `validate_pair` | v21, v35 |
+| Requirement and measurement use the same direction, when both state it | `validate_pair` | v21, v35 |
 | All ROP met: 100 | `compute_qoo` | v02 |
 | A CPUP or the throughput requirement failed: 0 | `compute_qoo` | v03, v04, v06 |
 | Between: the worst of latency and loss | `compute_qoo` | v01 |
@@ -66,7 +70,7 @@ rule, and is out of scope.
 | 3.3.2 Latency: interpolate per percentile, clamp to 0..1, take the minimum | `_interpolate`, `compute_qoo` | v01, v03, `conformance/test_score_properties` |
 | 3.3.3 Loss: same interpolation on the mean loss ratio | `_interpolate`, `compute_qoo` | v06, v07 |
 | 3.3.4 Throughput: 100 if measured is at least the minimum, else 0 | `compute_qoo` | v04, v05 |
-| 3.4 Worked example gives QoO 50 | `compute_qoo` | v01 (see D-15) |
+| 3.4 Worked example gives QoO 50 | `compute_qoo` | v01 as written, v42 as a complete report (D-15) |
 
 ## Not covered
 

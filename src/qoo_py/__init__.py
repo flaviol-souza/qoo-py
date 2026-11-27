@@ -18,6 +18,7 @@ from .model import (
 )
 from .percentile import METHODS, percentile, quantile
 from .score import compute_qoo
+from .validate import validate_report
 
 __all__ = [
     "METHODS",
@@ -38,4 +39,5 @@ __all__ = [
     "percentile",
     "quantile",
     "score_to_dict",
+    "validate_report",
 ]

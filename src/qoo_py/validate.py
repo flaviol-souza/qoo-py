@@ -105,12 +105,6 @@ def _check_order(rop: float, cpup: float, what: str) -> None:
 
 def validate_requirement(requirement: Requirement) -> None:
     """Check a requirement on its own (Sections 3.2 and 3.2.1)."""
-    if requirement.direction is None:
-        raise SpecViolation(
-            "the requirement does not state whether it is one-way "
-            "(source-to-destination or destination-to-source) or two-way",
-            section="3.2.1",
-        )
     rop, cpup = requirement.rop, requirement.cpup
     if not rop.latency and not cpup.latency:
         raise UnspecifiedInput("requirement has no latency percentile", decision="D-11")
@@ -132,70 +126,104 @@ def validate_requirement(requirement: Requirement) -> None:
     _check_throughput(
         requirement.min_throughput_mbps, "requirement", is_requirement=True
     )
-    _check_direction(requirement.direction)
+    if requirement.direction is not None:
+        _check_direction(requirement.direction)
 
 
 def validate_measurement(measurement: Measurement) -> None:
-    """Check a measurement on its own, including the Section 3.1.2 metadata."""
+    """Check the measured values used by the calculation."""
     _check_points(measurement.latency, "measurement", is_requirement=False)
     _check_loss(measurement.loss_ratio, "measurement", is_requirement=False)
     _check_throughput(measurement.throughput_mbps, "measurement", is_requirement=False)
+    if measurement.sample_count is not None:
+        if measurement.sample_count < 0:
+            raise MalformedInput("sample_count is negative")
+        if measurement.sample_count == 0:
+            raise UnspecifiedInput("measurement has zero samples", decision="D-05")
+    if measurement.direction is not None:
+        _check_direction(measurement.direction)
+
+
+_METADATA_REQUIRED = (
+    ("method_class", "method.class"),
+    ("protocol_layer", "method.protocol_layer"),
+    ("traffic_class", "configuration.traffic_class"),
+    ("sampling_method", "configuration.sampling_method"),
+    ("source", "path.source"),
+    ("destination", "path.destination"),
+    ("network_segments", "path.network_segments"),
+    ("first_sample_timestamp", "duration.first_sample_timestamp"),
+    ("duration_ms", "duration.duration_ms"),
+)
+
+
+def validate_metadata(metadata: MeasurementMetadata) -> None:
+    """Check that every required Section 3.1.2 item is given (D-09).
+
+    Only presence and basic type are checked. The content is not interpreted.
+    """
+    missing = [
+        name for attr, name in _METADATA_REQUIRED if getattr(metadata, attr) is None
+    ]
+    if missing:
+        raise SpecViolation(
+            "measurement metadata lacks required fields: " + ", ".join(missing),
+            section="3.1.2",
+        )
+    for attr, name in _METADATA_REQUIRED:
+        value = getattr(metadata, attr)
+        if isinstance(value, str) and not value.strip():
+            raise SpecViolation(f"metadata field {name!r} is empty", section="3.1.2")
+    cls = metadata.method_class
+    if cls is not None and cls.lower() not in METHOD_CLASSES:
+        raise SpecViolation(
+            f"metadata method class {cls!r} is not one of {METHOD_CLASSES}",
+            section="3.1.2",
+        )
+    duration = metadata.duration_ms
+    if duration is not None and (not math.isfinite(duration) or duration < 0):
+        raise SpecViolation(
+            f"metadata duration {duration} ms is not a finite non-negative number",
+            section="3.1.2",
+        )
+
+
+def validate_report(requirement: Requirement, measurement: Measurement) -> None:
+    """Check that a report carries the context the draft asks for.
+
+    The calculation does not need it (``compute_qoo`` does not call this).
+    A report is complete when the requirement states its direction (3.2.1)
+    and the measurement states its direction and number of samples and
+    carries the metadata of Section 3.1.2.
+    """
+    if requirement.direction is None:
+        raise SpecViolation(
+            "the requirement does not state whether it is one-way "
+            "(source-to-destination or destination-to-source) or two-way",
+            section="3.2.1",
+        )
+    if measurement.direction is None:
+        raise SpecViolation(
+            "the measurement does not state its direction", section="3.1.2"
+        )
     if measurement.sample_count is None:
         raise SpecViolation(
             "the measurement does not state its number of samples",
             section="3.1.2",
         )
-    if measurement.sample_count < 0:
-        raise MalformedInput("sample_count is negative")
-    if measurement.sample_count == 0:
-        raise UnspecifiedInput("measurement has zero samples", decision="D-05")
-    if measurement.direction is None:
-        raise SpecViolation(
-            "the measurement does not state its direction", section="3.1.2"
-        )
-    _check_direction(measurement.direction)
     if measurement.metadata is None:
-        raise SpecViolation(
-            "the measurement has no metadata; each measurement must be "
-            "accompanied by it",
-            section="3.1.2",
-        )
+        raise SpecViolation("the measurement has no metadata", section="3.1.2")
     validate_metadata(measurement.metadata)
 
 
-def _need_text(value: object, name: str) -> None:
-    if not isinstance(value, str) or not value.strip():
-        raise SpecViolation(
-            f"metadata field {name!r} is missing or empty", section="3.1.2"
-        )
-
-
-def validate_metadata(metadata: MeasurementMetadata) -> None:
-    """Check presence and basic type only. The content is not interpreted (D-09)."""
-    _need_text(metadata.method_class, "method.class")
-    if metadata.method_class.lower() not in METHOD_CLASSES:
-        raise SpecViolation(
-            f"metadata method class {metadata.method_class!r} is not one of "
-            f"{METHOD_CLASSES}",
-            section="3.1.2",
-        )
-    _need_text(metadata.protocol_layer, "method.protocol_layer")
-    _need_text(metadata.traffic_class, "configuration.traffic_class")
-    _need_text(metadata.sampling_method, "configuration.sampling_method")
-    _need_text(metadata.source, "path.source")
-    _need_text(metadata.destination, "path.destination")
-    _need_text(metadata.first_sample_timestamp, "duration.first_sample_timestamp")
-    if not math.isfinite(metadata.duration_ms) or metadata.duration_ms < 0:
-        raise SpecViolation(
-            f"metadata duration {metadata.duration_ms} ms is not a finite "
-            "non-negative number",
-            section="3.1.2",
-        )
-
-
 def validate_pair(requirement: Requirement, measurement: Measurement) -> None:
-    """Check that a requirement and a measurement can be compared (3.2.1, 3.3)."""
-    if requirement.direction != measurement.direction:
+    """Check that a requirement and a measurement can be compared (3.2.1, 3.3).
+
+    The calculation is agnostic to direction. If both sides state one, they
+    must agree. If either is absent, agreement is the caller's responsibility.
+    """
+    directions = (requirement.direction, measurement.direction)
+    if None not in directions and directions[0] != directions[1]:
         raise SpecViolation(
             f"requirement direction {requirement.direction!r} differs from "
             f"measurement direction {measurement.direction!r}",

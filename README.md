@@ -19,11 +19,13 @@ score = compute_qoo(req, meas)
 print(score.qoo, score.latency, score.loss, score.throughput)
 ```
 
-A measurement must carry its direction, its sample count and the Section 3.1.2
-metadata, and a requirement must state its direction. Without them,
-`compute_qoo` raises `SpecViolation`. The metadata layout is described in
-`vectors/README.md`. Units are in the field names: `latency_ms`, `loss_ratio` (0 to 1), `throughput_mbps`.
-Requirements use percentiles from 0 to 100.
+`compute_qoo` uses only the measured values and the thresholds. The direction,
+the sample count and the Section 3.1.2 metadata are context for the result:
+they may be absent, and if both sides state a direction, the two must agree.
+To check that a report is complete, call `validate_report(req, meas)`, which
+raises `SpecViolation` for any missing item. The layout is described in
+`vectors/README.md`. Units are in the field names: `latency_ms`, `loss_ratio`
+(0 to 1), `throughput_mbps`. Requirements use percentiles from 0 to 100.
 
 ## Repository
 
@@ -72,9 +74,9 @@ Licensing: MIT
 Implementation experience: Independent implementation; cross-validation
   pending. Implemented from the draft text. Parts of the qoo-c source
   were reviewed beforehand to check coverage; qoo-c was otherwise used
-  only as a black box. Reproduces the Section 3.4 example (QoO = 50);
-  the example covers the calculation only and gives no direction,
-  metadata or sample count, so the test vector adds them. Behaviour the text does not define: percentile
+  only as a black box. Reproduces the Section 3.4 example as written
+  (QoO = 50). The Section 3.1.2 metadata is treated as context and
+  checked separately by validate_report. Behaviour the text does not define: percentile
   estimation method; degenerate or inverted thresholds (ROP = CPUP,
   CPUP < ROP); empty sample sets.
 Contact: flavioluiz.ssouza@gmail.com

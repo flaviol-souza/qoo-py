@@ -2,31 +2,32 @@
 
 The case format (requirement, measurement, units and the Section 3.1.2
 metadata layout) is described in ``vectors/README.md``. ``direction``,
-``sample_count`` and ``metadata`` are required. A missing one, or a missing
-metadata field, raises ``SpecViolation``. A value of the wrong shape raises
-``MalformedInput``. Keys other than the four metadata groups are kept in
+``sample_count`` and ``metadata`` may be absent; ``validate_report`` checks
+whether they are given. A value of the wrong shape raises ``MalformedInput``.
+Keys other than the four metadata groups are kept in
 ``MeasurementMetadata.extra``.
 """
 
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, TypeVar, cast
 
-from .errors import MalformedInput, SpecViolation
+from .errors import MalformedInput
 from .model import (
     Direction,
     LatencyPoint,
     Measurement,
     MeasurementMetadata,
-    MethodClass,
     Requirement,
     Score,
     Thresholds,
 )
 from .percentile import METHODS, PercentileMethod
+
+T = TypeVar("T")
 
 
 def _mapping(value: Any, name: str) -> Mapping[str, Any]:
@@ -78,12 +79,7 @@ def _thresholds(value: Any, name: str) -> Thresholds:
     )
 
 
-_METADATA_REQUIRED = {
-    "method": ("class", "protocol_layer"),
-    "configuration": ("traffic_class", "sampling_method"),
-    "path": ("source", "destination", "network_segments"),
-    "duration": ("first_sample_timestamp", "duration_ms"),
-}
+METADATA_GROUPS = ("method", "configuration", "path", "duration")
 
 
 def _text(value: Any, name: str) -> str:
@@ -98,49 +94,53 @@ def _text_list(value: Any, name: str) -> tuple[str, ...]:
     return tuple(_text(v, f"{name} item") for v in value)
 
 
+def _opt(value: Any, parse: Callable[[Any, str], T], name: str) -> T | None:
+    return None if value is None else parse(value, name)
+
+
 def parse_metadata(value: Any) -> MeasurementMetadata | None:
-    """Parse the Section 3.1.2 metadata. ``None`` means "not given"."""
+    """Parse the Section 3.1.2 metadata. ``None`` means "not given".
+
+    Only the shape of the values given is checked. Whether the report is
+    complete is checked by ``validate_report``.
+    """
     if value is None:
         return None
     d = _mapping(value, "metadata")
-    groups: dict[str, Mapping[str, Any]] = {}
-    missing: list[str] = []
-    for group, keys in _METADATA_REQUIRED.items():
-        raw = d.get(group)
-        gd = {} if raw is None else _mapping(raw, f"metadata.{group}")
-        groups[group] = gd
-        missing += [f"{group}.{k}" for k in keys if gd.get(k) is None]
-    if missing:
-        raise SpecViolation(
-            "measurement metadata lacks required fields: " + ", ".join(missing),
-            section="3.1.2",
-        )
-    method, conf, path, dur = (groups[g] for g in _METADATA_REQUIRED)
+    method, conf, path, dur = (
+        _mapping({} if d.get(group) is None else d[group], f"metadata.{group}")
+        for group in METADATA_GROUPS
+    )
     size = conf.get("probe_packet_size_bytes")
     if size is not None and (isinstance(size, bool) or not isinstance(size, int)):
         raise MalformedInput("probe_packet_size_bytes must be an integer or null")
-    name = method.get("name")
-    points = path.get("measurement_points")
+    method_class = _opt(method.get("class"), _text, "method.class")
     return MeasurementMetadata(
-        method_class=cast(
-            "MethodClass", _text(method["class"], "method.class").lower()
+        method_class=None if method_class is None else method_class.lower(),
+        protocol_layer=_opt(
+            method.get("protocol_layer"), _text, "method.protocol_layer"
         ),
-        protocol_layer=_text(method["protocol_layer"], "method.protocol_layer"),
-        traffic_class=_text(conf["traffic_class"], "configuration.traffic_class"),
-        sampling_method=_text(conf["sampling_method"], "configuration.sampling_method"),
-        source=_text(path["source"], "path.source"),
-        destination=_text(path["destination"], "path.destination"),
-        network_segments=_text_list(path["network_segments"], "path.network_segments"),
-        first_sample_timestamp=_text(
-            dur["first_sample_timestamp"], "duration.first_sample_timestamp"
+        traffic_class=_opt(
+            conf.get("traffic_class"), _text, "configuration.traffic_class"
         ),
-        duration_ms=_num(dur["duration_ms"], "duration.duration_ms"),
-        method_name=None if name is None else _text(name, "method.name"),
+        sampling_method=_opt(
+            conf.get("sampling_method"), _text, "configuration.sampling_method"
+        ),
+        source=_opt(path.get("source"), _text, "path.source"),
+        destination=_opt(path.get("destination"), _text, "path.destination"),
+        network_segments=_opt(
+            path.get("network_segments"), _text_list, "path.network_segments"
+        ),
+        first_sample_timestamp=_opt(
+            dur.get("first_sample_timestamp"), _text, "duration.first_sample_timestamp"
+        ),
+        duration_ms=_opt(dur.get("duration_ms"), _num, "duration.duration_ms"),
+        method_name=_opt(method.get("name"), _text, "method.name"),
         probe_packet_size_bytes=size,
-        measurement_points=(
-            None if points is None else _text_list(points, "path.measurement_points")
+        measurement_points=_opt(
+            path.get("measurement_points"), _text_list, "path.measurement_points"
         ),
-        extra={k: v for k, v in d.items() if k not in _METADATA_REQUIRED},
+        extra={k: v for k, v in d.items() if k not in METADATA_GROUPS},
     )
 
 
@@ -215,6 +215,10 @@ def load_case(path: str | Path) -> tuple[Requirement, Measurement]:
         return parse_case(json.load(fh))
 
 
+def _as_list(value: tuple[str, ...] | None) -> list[str] | None:
+    return None if value is None else list(value)
+
+
 def metadata_to_dict(md: MeasurementMetadata) -> dict[str, Any]:
     """Return metadata in the same layout that ``parse_metadata`` reads."""
     out: dict[str, Any] = {
@@ -231,10 +235,8 @@ def metadata_to_dict(md: MeasurementMetadata) -> dict[str, Any]:
         "path": {
             "source": md.source,
             "destination": md.destination,
-            "network_segments": list(md.network_segments),
-            "measurement_points": (
-                None if md.measurement_points is None else list(md.measurement_points)
-            ),
+            "network_segments": _as_list(md.network_segments),
+            "measurement_points": _as_list(md.measurement_points),
         },
         "duration": {
             "first_sample_timestamp": md.first_sample_timestamp,
@@ -257,5 +259,7 @@ def score_to_dict(score: Score) -> dict[str, Any]:
         ],
         "direction": score.direction,
         "sample_count": score.sample_count,
-        "metadata": metadata_to_dict(score.metadata),
+        "metadata": None
+        if score.metadata is None
+        else metadata_to_dict(score.metadata),
     }

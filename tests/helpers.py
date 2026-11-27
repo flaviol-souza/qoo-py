@@ -10,7 +10,14 @@ from typing import Any
 
 import pytest
 
-from qoo_py import MeasurementMetadata, QooInputError, compute_qoo, parse_case
+from qoo_py import (
+    MeasurementMetadata,
+    QooInputError,
+    Score,
+    compute_qoo,
+    parse_case,
+    validate_report,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -58,9 +65,21 @@ def vectors(categories: frozenset[str]) -> list[Path]:
 
 
 def base_case() -> dict[str, Any]:
-    """Return a fresh copy of the input of the Section 3.4 example (v01)."""
-    case: dict[str, Any] = load_vector(ROOT / "vectors" / "v01-draft-example.json")
+    """Return a fresh copy of the Section 3.4 example as a full report (v42)."""
+    name = "v42-draft-example-full-report.json"
+    case: dict[str, Any] = load_vector(ROOT / "vectors" / name)
     return copy.deepcopy(case["input"])
+
+
+STAGES = ("calculation", "report")
+
+
+def _run(case: dict[str, Any], stage: str) -> Score:
+    """Score ``case``. A ``report`` vector also checks the Section 3.1.2 context."""
+    requirement, measurement = parse_case(case)
+    if stage == "report":
+        validate_report(requirement, measurement)
+    return compute_qoo(requirement, measurement)
 
 
 def run_vector(path: Path) -> None:
@@ -68,6 +87,8 @@ def run_vector(path: Path) -> None:
     for key in ("id", "draft_section", "category", "description", "input", "expected"):
         assert v.get(key), f"{path.name}: missing {key}"
     assert v["id"] == path.stem
+    stage = v.get("stage", "calculation")
+    assert stage in STAGES, f"{path.name}: unknown stage {stage!r}"
     expected = v["expected"]
     kind = expected.get("error", {}).get("kind")
     if kind == "spec_violation":
@@ -81,7 +102,7 @@ def run_vector(path: Path) -> None:
         warnings.simplefilter("always")
         if "error" in expected:
             with pytest.raises(QooInputError) as exc:
-                compute_qoo(*parse_case(v["input"]))
+                _run(v["input"], stage)
             err = expected["error"]
             assert exc.value.kind == err["kind"]
             if "section" in err:
@@ -89,7 +110,7 @@ def run_vector(path: Path) -> None:
             if "decision" in err:
                 assert exc.value.decision == err["decision"]
         else:
-            score = compute_qoo(*parse_case(v["input"]))
+            score = _run(v["input"], stage)
             for field in ("qoo", "latency", "loss", "throughput"):
                 assert getattr(score, field) == pytest.approx(
                     expected[field], abs=1e-9

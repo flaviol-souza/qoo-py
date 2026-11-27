@@ -2,6 +2,7 @@
   "id": "v29-metadata-absent",
   "draft_section": "3.1.2",
   "category": "invalid_input",
+  "stage": "report",
   "description": "A measurement without metadata.",
   "input": {
     "requirement": {

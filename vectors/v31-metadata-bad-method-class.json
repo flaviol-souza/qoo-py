@@ -2,6 +2,7 @@
   "id": "v31-metadata-bad-method-class",
   "draft_section": "3.1.2",
   "category": "invalid_input",
+  "stage": "report",
   "description": "Measurement class is not active, passive or hybrid.",
   "input": {
     "requirement": {

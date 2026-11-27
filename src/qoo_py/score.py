@@ -21,16 +21,17 @@ def _interpolate(measured: float, rop: float, cpup: float) -> float:
 
 
 def compute_qoo(requirement: Requirement, measurement: Measurement) -> Score:
-    """Return the QoO score. Raises ``QooInputError`` on invalid input."""
+    """Return the QoO score. Raises ``QooInputError`` on invalid input.
+
+    Only the measured values and the thresholds enter the calculation. Use
+    ``validate_report`` to check the Section 3.1.2 context as well.
+    """
     validate_requirement(requirement)
     validate_measurement(measurement)
     validate_pair(requirement, measurement)
 
-    # Validation guarantees these; the asserts narrow the types for the result.
-    assert measurement.direction is not None
-    assert measurement.sample_count is not None
-    assert measurement.metadata is not None
-    warn_sample_size(requirement, measurement.sample_count)
+    if measurement.sample_count is not None:
+        warn_sample_size(requirement, measurement.sample_count)
 
     measured = {pt.percentile: pt.latency_ms for pt in measurement.latency}
     rop = {pt.percentile: pt.latency_ms for pt in requirement.rop.latency}

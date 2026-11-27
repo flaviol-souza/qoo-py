@@ -82,21 +82,21 @@ A rule the draft states is reported as `SpecViolation` and cites the section. Ev
 - Reason: with fewer than `1 / (1 - p)` samples, the estimate at p is the maximum sample.
 - Date: 2026-11-18
 
-## D-09 Section 3.1.2 metadata is required, its content is not interpreted
-- Section: 3.1.2
-- Type: Conformance (the draft requires it)
-- Choice: the draft says each measurement "must be accompanied" by metadata, so a measurement without it is rejected with `SpecViolation` (vectors v29, v30, v31, v32, v34). The library requires these items: method class (active, passive or hybrid) and protocol layer; traffic class and sampling method; source, destination and network segments; first-sample timestamp and duration in ms; direction; number of samples. The items the draft marks "if applicable" stay optional: standard name or reference, probe packet size, measurement points. Direction and number of samples are attributes of the measurement itself, not fields of the metadata object: the draft prescribes no serialization, and this layout avoids nesting and a second source for the same value. The draft would also be met by putting them under `metadata.path.direction` and `metadata.duration.sample_count`. The measurement class is checked against the three values the draft lists ("Active, Passive, or Hybrid"), compared without regard to case, and stored in lower case (vector v41). Beyond presence and basic type, the content is not interpreted. The sampling method is free text although the draft also lists its kinds ("Cyclic, Burst, or Passive"): the field must carry their parameters ("cyclic, N = 10 ms"), and the draft gives no grammar for them. The timestamp is free text too, the segment list may be empty, and nothing checks that the duration fits the sample count. Extra keys are kept and returned.
-- Alternatives: (1) Accept metadata without requiring it. Not done: not requiring a *format* is not the same as not requiring the *information*. (2) Validate the content (timestamp format, sampling method grammar). Not done: the draft defines no format. (3) Let a caller skip the check because another component already validated it. Not offered: it would make the requirement optional again.
-- Reason: the JSON layout under `metadata` is this project's own, not a serialization defined by the draft. It exists so the information can be carried. Another implementation may use a different layout and still conform.
-- Date: 2026-11-23
+## D-09 Section 3.1.2 metadata is context, checked by `validate_report`
+- Section: 3.1.2, 3.3
+- Type: Conformance (for a complete report)
+- Choice: `compute_qoo` uses only the measured values and the thresholds. The metadata, the direction and the number of samples are context for the result and do not enter the calculation, so they may be absent. `validate_report` checks that a report is complete: the requirement states its direction (3.2.1), and the measurement states its direction and number of samples and carries the 3.1.2 metadata (vectors v29 to v34, v40, v42, all with `stage: report`). Required metadata items: method class (active, passive or hybrid, compared without regard to case) and protocol layer; traffic class and sampling method; source, destination and network segments; first-sample timestamp and duration in ms. The items the draft marks "if applicable" are optional: standard name or reference, probe packet size, measurement points. Direction and number of samples are attributes of the measurement, not fields of the metadata object, because the draft prescribes no serialization. The content is not interpreted beyond presence and basic type, and extra keys are kept.
+- Alternatives: reject any measurement without full metadata in `compute_qoo`, which was the previous version of this decision.
+- Reason: the draft editor clarified that the metadata is there to give context when assessing or sharing a result, and that the calculations do not depend on it. Requiring it for the calculation would make the Section 3.4 example invalid as written.
+- Date: 2026-11-18, revised 2026-11-23 and 2026-11-27
 
-## D-10 Direction is required
+## D-10 Direction must agree when both sides state it
 - Section: 3.2.1, 3.3
-- Type: Conformance (the draft requires it)
-- Choice: the requirement and the measurement must both state their direction (`two-way`, `source-to-destination` or `destination-to-source`). A missing direction in the requirement is a `SpecViolation` of 3.2.1 (vector v33). A missing direction in the measurement is a `SpecViolation` of 3.1.2, where the path description includes it (vector v34). A direction that differs between the two is a `SpecViolation` of 3.3 (vectors v21, v35). One-way against two-way counts as different.
-- Alternatives: leave direction optional. Not done: it would deviate from the "must" of 3.2.1, and an exception for one example should not make a required field optional. The example is handled in D-15.
-- Reason: 3.2.1 says the requirement must specify direction, and 3.3 says requirement and measurement must use the same one.
-- Date: 2026-11-23
+- Type: Conformance
+- Choice: the calculation is agnostic to direction. If the requirement and the measurement both state a direction (`two-way`, `source-to-destination` or `destination-to-source`) and they differ, the input is a `SpecViolation` of 3.3 (vectors v21, v35). One-way against two-way counts as different. If either side does not state it, the score is computed and agreement is the caller's responsibility. Whether the direction is stated at all is checked by `validate_report` (D-09; vectors v33, v34).
+- Alternatives: require the direction for every calculation, which was the previous version of this decision.
+- Reason: 3.3 says requirement and measurement must use the same direction, and the draft editor clarified that the calculation itself does not use it.
+- Date: 2026-11-18, revised 2026-11-23 and 2026-11-27
 
 ## D-11 A requirement with no latency percentile is rejected
 - Section: 3.2
@@ -130,10 +130,10 @@ A rule the draft states is reported as `SpecViolation` and cites the section. Ev
 - Reason: a percentile outside the range has no meaning.
 - Date: 2026-11-18
 
-## D-15 The draft example is completed to be a valid input
+## D-15 The draft example is used as written
 - Section: 3.4
 - Type: Test data
-- Choice: the worked example of 3.4 gives no direction, no metadata and no sample count. Vector v01 uses the example's requirements and measurements as written and adds `two-way`, placeholder metadata and 10000 samples. The score is the one in the draft (QoO = 50). The added values are listed in the description of the vector and in `vectors/README.md`.
-- Alternatives: make direction and metadata optional so the example runs unchanged (see D-09 and D-10).
-- Reason: the added fields do not change the score. Placeholder metadata in one vector is cheaper than a weaker rule for every input. The gap between the example and the rules of 3.1.2 and 3.2.1 is a point to raise with the authors.
-- Date: 2026-11-23
+- Choice: vector v01 is the worked example of 3.4 exactly as written, without direction, metadata or sample count (QoO = 50). Vector v42 is the same example as a complete report, with `two-way`, placeholder metadata and 10000 samples, and checks that `validate_report` accepts it with the same score.
+- Alternatives: only the completed example, which was the previous version of this decision.
+- Reason: the example focuses on the calculation and assumes that a report with the 3.1.2 data exists (clarification by the draft editor).
+- Date: 2026-11-23, revised 2026-11-27

@@ -2,6 +2,7 @@
   "id": "v32-sample-count-missing",
   "draft_section": "3.1.2",
   "category": "invalid_input",
+  "stage": "report",
   "description": "A measurement that does not state its number of samples.",
   "input": {
     "requirement": {

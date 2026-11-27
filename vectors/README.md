@@ -13,6 +13,7 @@ Each file is one vector. The file name is the `id` plus `.json`.
 | `id` | string | Unique name. Equals the file name without `.json`. |
 | `draft_section` | string | Draft section the vector tests. |
 | `category` | string | One of `normative`, `invalid_input`, `implementation_policy`, `statistical`. See below. |
+| `stage` | string, optional | `calculation` (default) or `report`. See below. |
 | `description` | string | What the vector shows. |
 | `input` | object | A `requirement` and a `measurement`. See below. |
 | `expected` | object | Either scores or an error. See below. |
@@ -51,8 +52,8 @@ see where implementations differ.
 }
 ```
 
-`direction` is required: `"two-way"`, `"source-to-destination"` or
-`"destination-to-source"` (Section 3.2.1). `null` is rejected.
+`direction` is `"two-way"`, `"source-to-destination"`,
+`"destination-to-source"` or absent. A complete report states it (Section 3.2.1).
 
 ## `input.measurement`
 
@@ -81,16 +82,16 @@ The latency comes in one of two forms.
 }
 ```
 
-`direction`, `sample_count` and `metadata` are required (Section 3.1.2). A
-missing one must be rejected as `spec_violation`, section `3.1.2`.
+`direction`, `sample_count` and `metadata` give context and do not enter the
+calculation. A complete report carries all three (Section 3.1.2).
 `sample_count` also drives the sample-size warning. With `samples_ms`, the
 count is the length of the list and `sample_count` is ignored.
 
 ### Metadata
 
-The layout is this project's own. The draft requires the information, not a
+The layout is this project's own. The draft asks for the information, not a
 format (see `docs/DECISIONS.md` D-09). Another implementation may carry the same
-information differently. Required: `method.class` (`active`, `passive` or
+information differently. Required in a complete report: `method.class` (`active`, `passive` or
 `hybrid`, compared without regard to case, as the draft capitalizes them), `method.protocol_layer`, `configuration.traffic_class`,
 `configuration.sampling_method`, `path.source`, `path.destination`,
 `path.network_segments` (a list, may be empty), `duration.first_sample_timestamp`
@@ -100,8 +101,7 @@ The content is not interpreted beyond that.
 
 **Raw samples:** use `"samples_ms": [..]` instead of `"latency"`, and optionally
 `"percentile_method"` (default `"linear"`). The implementation estimates the
-percentiles listed in the requirement. `direction` and `metadata` are still
-required.
+percentiles listed in the requirement.
 
 | Method | Value at quantile `q = percentile / 100`, on the sorted samples `s[0..n-1]` |
 |---|---|
@@ -140,13 +140,18 @@ three.
 The error text, the exception type and the name of the field are not part of
 the vector. Only whether the input is rejected, and the `kind`, are compared.
 
-## Vector v01
+## Stages
 
-The worked example of Section 3.4 gives no direction, metadata or sample count.
-Vector `v01-draft-example` keeps its requirements and measurements as written
-and adds `"two-way"`, the placeholder metadata above and 10000 samples, so that
-it passes the rules of 3.1.2 and 3.2.1 (`docs/DECISIONS.md` D-15). The scores
-are the draft's: 50, 50, 75, 100.
+A `calculation` vector (the default) is run by scoring the input. A `report`
+vector first checks that the input is a complete report, as described in
+Section 3.1.2 and 3.2.1, and then scores it. In qoo-py this check is
+`validate_report`. An implementation that only computes the score can skip
+`report` vectors.
+
+The worked example of Section 3.4 is vector `v01-draft-example`, as written,
+with no direction, metadata or sample count. Vector
+`v42-draft-example-full-report` is the same example as a complete report
+(`docs/DECISIONS.md` D-15). Both score 50, 50, 75, 100.
 
 ## Warnings
 

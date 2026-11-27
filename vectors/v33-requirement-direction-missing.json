@@ -2,6 +2,7 @@
   "id": "v33-requirement-direction-missing",
   "draft_section": "3.2.1",
   "category": "invalid_input",
+  "stage": "report",
   "description": "A requirement that does not state its direction.",
   "input": {
     "requirement": {

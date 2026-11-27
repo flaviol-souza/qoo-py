@@ -2,6 +2,7 @@
   "id": "v41-method-class-capitalized",
   "draft_section": "3.1.2",
   "category": "normative",
+  "stage": "report",
   "description": "Section 3.1.2 writes the measurement class as 'Active, Passive, or Hybrid'. The class is compared without regard to case, so 'Active' is accepted. Same numbers as v01; expected QoO is 50.",
   "input": {
     "requirement": {

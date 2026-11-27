@@ -2,6 +2,7 @@
   "id": "v36-one-way-and-optional-metadata",
   "draft_section": "3.3",
   "category": "normative",
+  "stage": "report",
   "description": "A one-way requirement and measurement, with the optional metadata items filled in.",
   "input": {
     "requirement": {

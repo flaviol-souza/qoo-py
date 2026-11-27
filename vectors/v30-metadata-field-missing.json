@@ -2,6 +2,7 @@
   "id": "v30-metadata-field-missing",
   "draft_section": "3.1.2",
   "category": "invalid_input",
+  "stage": "report",
   "description": "Metadata without the traffic class.",
   "input": {
     "requirement": {
