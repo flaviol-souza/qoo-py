@@ -1,0 +1,87 @@
+{
+  "id": "v36-one-way-and-optional-metadata",
+  "draft_section": "3.3",
+  "category": "normative",
+  "description": "A one-way requirement and measurement, with the optional metadata items filled in.",
+  "input": {
+    "requirement": {
+      "direction": "source-to-destination",
+      "min_throughput_mbps": 4,
+      "rop": {
+        "latency": [
+          {
+            "percentile": 99,
+            "latency_ms": 200
+          },
+          {
+            "percentile": 99.9,
+            "latency_ms": 300
+          }
+        ],
+        "loss_ratio": 0.01
+      },
+      "cpup": {
+        "latency": [
+          {
+            "percentile": 99,
+            "latency_ms": 500
+          },
+          {
+            "percentile": 99.9,
+            "latency_ms": 600
+          }
+        ],
+        "loss_ratio": 0.05
+      }
+    },
+    "measurement": {
+      "latency": [
+        {
+          "percentile": 99,
+          "latency_ms": 350
+        },
+        {
+          "percentile": 99.9,
+          "latency_ms": 375
+        }
+      ],
+      "loss_ratio": 0.02,
+      "throughput_mbps": 28,
+      "direction": "source-to-destination",
+      "metadata": {
+        "method": {
+          "name": "STAMP (RFC 8762)",
+          "class": "active",
+          "protocol_layer": "UDP"
+        },
+        "configuration": {
+          "probe_packet_size_bytes": 64,
+          "traffic_class": "best effort",
+          "sampling_method": "cyclic, N = 10 ms"
+        },
+        "path": {
+          "source": "host-a",
+          "destination": "host-b",
+          "network_segments": [
+            "access",
+            "transit"
+          ],
+          "measurement_points": [
+            "host-a"
+          ]
+        },
+        "duration": {
+          "first_sample_timestamp": "2026-11-18T12:00:00Z",
+          "duration_ms": 100000
+        }
+      },
+      "sample_count": 10000
+    }
+  },
+  "expected": {
+    "qoo": 50,
+    "latency": 50,
+    "loss": 75,
+    "throughput": 100
+  }
+}

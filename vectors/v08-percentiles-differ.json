@@ -1,0 +1,85 @@
+{
+  "id": "v08-percentiles-differ",
+  "draft_section": "3.2.1",
+  "category": "invalid_input",
+  "description": "ROP and CPUP must use the same percentiles.",
+  "input": {
+    "requirement": {
+      "direction": "two-way",
+      "min_throughput_mbps": 4,
+      "rop": {
+        "latency": [
+          {
+            "percentile": 99,
+            "latency_ms": 200
+          },
+          {
+            "percentile": 99.9,
+            "latency_ms": 300
+          }
+        ],
+        "loss_ratio": 0.01
+      },
+      "cpup": {
+        "latency": [
+          {
+            "percentile": 99,
+            "latency_ms": 500
+          },
+          {
+            "percentile": 95,
+            "latency_ms": 600
+          }
+        ],
+        "loss_ratio": 0.05
+      }
+    },
+    "measurement": {
+      "latency": [
+        {
+          "percentile": 99,
+          "latency_ms": 350
+        },
+        {
+          "percentile": 99.9,
+          "latency_ms": 375
+        }
+      ],
+      "loss_ratio": 0.02,
+      "throughput_mbps": 28,
+      "direction": "two-way",
+      "metadata": {
+        "method": {
+          "name": null,
+          "class": "active",
+          "protocol_layer": "UDP"
+        },
+        "configuration": {
+          "probe_packet_size_bytes": null,
+          "traffic_class": "best effort",
+          "sampling_method": "cyclic, N = 10 ms"
+        },
+        "path": {
+          "source": "host-a",
+          "destination": "host-b",
+          "network_segments": [
+            "access",
+            "transit"
+          ],
+          "measurement_points": null
+        },
+        "duration": {
+          "first_sample_timestamp": "2026-11-18T12:00:00Z",
+          "duration_ms": 100000
+        }
+      },
+      "sample_count": 10000
+    }
+  },
+  "expected": {
+    "error": {
+      "kind": "spec_violation",
+      "section": "3.2.1"
+    }
+  }
+}

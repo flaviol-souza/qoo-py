@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="460" font-family="sans-serif" font-size="12">
+<rect width="720" height="460" fill="white"/>
+<text x="360.0" y="24" text-anchor="middle" font-size="15">Largest QoO gap between percentile methods (points of 0-100 score)</text>
+<line x1="70" x2="690" y1="360.0" y2="360.0" stroke="#ddd"/>
+<text x="62" y="364.0" text-anchor="end">0</text>
+<line x1="70" x2="690" y1="298.0" y2="298.0" stroke="#ddd"/>
+<text x="62" y="302.0" text-anchor="end">20</text>
+<line x1="70" x2="690" y1="236.0" y2="236.0" stroke="#ddd"/>
+<text x="62" y="240.0" text-anchor="end">40</text>
+<line x1="70" x2="690" y1="174.0" y2="174.0" stroke="#ddd"/>
+<text x="62" y="178.0" text-anchor="end">60</text>
+<line x1="70" x2="690" y1="111.99999999999999" y2="111.99999999999999" stroke="#ddd"/>
+<text x="62" y="115.99999999999999" text-anchor="end">80</text>
+<line x1="70" x2="690" y1="50.0" y2="50.0" stroke="#ddd"/>
+<text x="62" y="54.0" text-anchor="end">100</text>
+<text x="70.0" y="380" text-anchor="middle">10</text>
+<text x="276.66666666666663" y="380" text-anchor="middle">100</text>
+<text x="483.3333333333333" y="380" text-anchor="middle">1,000</text>
+<text x="690.0" y="380" text-anchor="middle">10,000</text>
+<text x="380.0" y="408" text-anchor="middle">samples per set (n)</text>
+<text transform="translate(18 205.0) rotate(-90)" text-anchor="middle">score gap (points)</text>
+<polyline points="70.0,180.74643991415599 276.66666666666663,190.31384901356128 483.3333333333333,202.16105792798024 690.0,218.22879787809924" fill="none" stroke="#c0392b" stroke-width="2"/>
+<circle cx="70.0" cy="180.74643991415599" r="3.5" fill="#c0392b"/>
+<circle cx="276.66666666666663" cy="190.31384901356128" r="3.5" fill="#c0392b"/>
+<circle cx="483.3333333333333" cy="202.16105792798024" r="3.5" fill="#c0392b"/>
+<circle cx="690.0" cy="218.22879787809924" r="3.5" fill="#c0392b"/>
+<line x1="80" x2="104" y1="432" y2="432" stroke="#c0392b" stroke-width="2"/>
+<text x="110" y="436">wide, worst replicate</text>
+<polyline points="70.0,231.1730446828304 276.66666666666663,201.70273159152217 483.3333333333333,206.20841717482264 690.0,316.7962180457508" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="70.0" cy="231.1730446828304" r="3.5" fill="#c0392b"/>
+<circle cx="276.66666666666663" cy="201.70273159152217" r="3.5" fill="#c0392b"/>
+<circle cx="483.3333333333333" cy="206.20841717482264" r="3.5" fill="#c0392b"/>
+<circle cx="690.0" cy="316.7962180457508" r="3.5" fill="#c0392b"/>
+<line x1="380" x2="404" y1="432" y2="432" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="410" y="436">wide, 95th percentile</text>
+<polyline points="70.0,50.0 276.66666666666663,131.5692450678063 483.3333333333333,190.80528963990122 690.0,199.1884064956166" fill="none" stroke="#2471a3" stroke-width="2"/>
+<circle cx="70.0" cy="50.0" r="3.5" fill="#2471a3"/>
+<circle cx="276.66666666666663" cy="131.5692450678063" r="3.5" fill="#2471a3"/>
+<circle cx="483.3333333333333" cy="190.80528963990122" r="3.5" fill="#2471a3"/>
+<circle cx="690.0" cy="199.1884064956166" r="3.5" fill="#2471a3"/>
+<line x1="80" x2="104" y1="450" y2="450" stroke="#2471a3" stroke-width="2"/>
+<text x="110" y="454">narrow, worst replicate</text>
+<polyline points="70.0,121.0605845277654 276.66666666666663,179.74413645866744 483.3333333333333,203.7841386261807 690.0,249.78233735139577" fill="none" stroke="#2471a3" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="70.0" cy="121.0605845277654" r="3.5" fill="#2471a3"/>
+<circle cx="276.66666666666663" cy="179.74413645866744" r="3.5" fill="#2471a3"/>
+<circle cx="483.3333333333333" cy="203.7841386261807" r="3.5" fill="#2471a3"/>
+<circle cx="690.0" cy="249.78233735139577" r="3.5" fill="#2471a3"/>
+<line x1="380" x2="404" y1="450" y2="450" stroke="#2471a3" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="410" y="454">narrow, 95th percentile</text>
+</svg>

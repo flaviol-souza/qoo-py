@@ -1,0 +1,79 @@
+{
+  "id": "v20-percentile-0-and-100",
+  "draft_section": "3.1.1",
+  "category": "statistical",
+  "description": "Percentile 0 is the minimum and 100 is the maximum (unsorted samples).",
+  "input": {
+    "requirement": {
+      "direction": "two-way",
+      "min_throughput_mbps": 1,
+      "rop": {
+        "latency": [
+          {
+            "percentile": 0,
+            "latency_ms": 5
+          },
+          {
+            "percentile": 100,
+            "latency_ms": 20
+          }
+        ],
+        "loss_ratio": 0.01
+      },
+      "cpup": {
+        "latency": [
+          {
+            "percentile": 0,
+            "latency_ms": 25
+          },
+          {
+            "percentile": 100,
+            "latency_ms": 50
+          }
+        ],
+        "loss_ratio": 0.05
+      }
+    },
+    "measurement": {
+      "samples_ms": [
+        30,
+        10,
+        20
+      ],
+      "loss_ratio": 0.0,
+      "throughput_mbps": 10,
+      "direction": "two-way",
+      "metadata": {
+        "method": {
+          "name": null,
+          "class": "active",
+          "protocol_layer": "UDP"
+        },
+        "configuration": {
+          "probe_packet_size_bytes": null,
+          "traffic_class": "best effort",
+          "sampling_method": "cyclic, N = 10 ms"
+        },
+        "path": {
+          "source": "host-a",
+          "destination": "host-b",
+          "network_segments": [
+            "access",
+            "transit"
+          ],
+          "measurement_points": null
+        },
+        "duration": {
+          "first_sample_timestamp": "2026-11-18T12:00:00Z",
+          "duration_ms": 100000
+        }
+      }
+    }
+  },
+  "expected": {
+    "qoo": 66.66666666666667,
+    "latency": 66.66666666666667,
+    "loss": 100,
+    "throughput": 100
+  }
+}
