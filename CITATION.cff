@@ -4,7 +4,7 @@ title: "qoo-py: independent Python implementation of the QoO calculation framewo
 version: 0.1.0
 license: MIT
 repository-code: "https://github.com/flaviol-souza/qoo-py"
-date-released: 2026-11-18
+date-released: 2026-11-27
 authors:
   - family-names: Souza
     given-names: Flavio

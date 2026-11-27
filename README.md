@@ -55,7 +55,7 @@ itself. Placeholders in angle brackets are still open.
 ```
 Implementation: qoo-py
 Repository: https://github.com/flaviol-souza/qoo-py
-Organization: ITA (Brazil) [/ IFSP, if applicable]
+Organization: ITA (Brazil)
 Language: Python
 Description: Independent Python implementation of the QoO calculation
   framework, covering the mathematical components described in
@@ -73,12 +73,12 @@ Implementation experience: Independent implementation; cross-validation
   pending. Implemented from the draft text. Parts of the qoo-c source
   were reviewed beforehand to check coverage; qoo-c was otherwise used
   only as a black box. Reproduces the Section 3.4 example (QoO = 50);
-  the example gives no direction, metadata or sample count, so the test
-  vector adds them. Behaviour the text does not define: percentile
+  the example covers the calculation only and gives no direction,
+  metadata or sample count, so the test vector adds them. Behaviour the text does not define: percentile
   estimation method; degenerate or inverted thresholds (ROP = CPUP,
-  CPUP < ROP); empty sample sets. [cross-check results against qoo-c]
-Contact: <institutional email>
-Last updated: <date>
+  CPUP < ROP); empty sample sets.
+Contact: flavioluiz.ssouza@gmail.com
+Last updated: 27 November 2026
 ```
 
 ## License
